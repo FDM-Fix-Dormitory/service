@@ -177,23 +177,3 @@ function popEffect(element) {
     void element.offsetWidth;
     element.classList.add("pop");
 }
-
-// 모든 페이지 아래에 있는 "시연 데이터 처음으로" 버튼
-// 서버에 저장된 모든 사람의 신고가 지워지고 예시 신고만 남는다. 관리자 비밀번호가 있어야 한다.
-document.addEventListener("DOMContentLoaded", function () {
-    const resetButton = document.getElementById("resetButton");
-
-    if (resetButton) {
-        resetButton.addEventListener("click", async function () {
-            const ok = confirm("모든 신고 데이터를 처음 상태로 되돌릴까요?\n서버에 저장된 신고가 모두 지워지고 예시 신고만 남아요.");
-            if (ok) {
-                try {
-                    await callApi("POST", "/admin/demo/reset");
-                    location.reload();
-                } catch (error) {
-                    alert(error.message);
-                }
-            }
-        });
-    }
-});

@@ -1212,17 +1212,6 @@ footer p {
     margin: 0;
 }
 
-#resetButton {
-    min-height: 44px;
-    border: 0;
-    background: none;
-    color: #6a7083;
-    font-family: inherit;
-    font-size: 13px;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
 /* ---------- 휴대폰 화면 (600px 이하) ---------- */
 @media (max-width: 600px) {
     .header-inner,

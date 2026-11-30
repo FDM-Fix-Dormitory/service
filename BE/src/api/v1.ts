@@ -1,7 +1,6 @@
 import express, { Router } from "express";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { randomUUID } from "node:crypto";
-import { resetToSamples } from "../db.js";
 import {
   ApiError,
   changeStatus,
@@ -103,12 +102,6 @@ app.get("/admin/reports/:id/photo", async (req, res) => {
 app.patch("/admin/reports/:id/status", async (req, res) => {
   const body = (req.body ?? {}) as { status?: unknown };
   res.json(await changeStatus(reportId(req.params.id), body.status, client(res)));
-});
-
-// 시연 데이터 처음으로: 서버에 있는 모든 신고를 지우고 예시 신고만 남긴다
-app.post("/admin/demo/reset", async (req, res) => {
-  await resetToSamples();
-  res.json({ ok: true });
 });
 
 // ---------- 없는 주소, 에러 ----------
