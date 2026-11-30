@@ -37,7 +37,7 @@
                             <label id="publicOption" class="kind-option selected">
                                 <input type="radio" id="typePublic" name="reportType" value="public" checked>
                                 <span class="kind-name">공용시설</span>
-                                <span class="kind-desc">자판기, 세탁기, 샤워실처럼 모두 쓰는 시설. 신고 현황에 공개돼요.</span>
+                                <span class="kind-desc">자판기, 세탁기, 건조기처럼 모두 쓰는 시설. 신고 현황에 공개돼요.</span>
                             </label>
                             <label id="roomOption" class="kind-option">
                                 <input type="radio" id="typeRoom" name="reportType" value="room">
@@ -57,7 +57,7 @@
                     <!-- 공용시설일 때: 장소 -->
                     <div id="placeArea" class="fdm-field">
                         <label class="fdm-label" for="place">장소</label>
-                        <input class="fdm-input" type="text" id="place" placeholder="예: 3층 세탁실" aria-describedby="placeError">
+                        <input class="fdm-input" type="text" id="place" placeholder="예: 3층 남자세탁실, 2층 여자세탁실" aria-describedby="placeError">
                         <p id="placeError" class="fdm-error hidden">장소를 적어 주세요.</p>
                     </div>
 
@@ -75,7 +75,6 @@
                             <label class="fdm-choice"><input type="radio" id="fac1" name="facility" value="자판기" checked><span>자판기</span></label>
                             <label class="fdm-choice"><input type="radio" id="fac2" name="facility" value="세탁기"><span>세탁기</span></label>
                             <label class="fdm-choice"><input type="radio" id="fac3" name="facility" value="건조기"><span>건조기</span></label>
-                            <label class="fdm-choice"><input type="radio" id="fac4" name="facility" value="샤워실"><span>샤워실</span></label>
                             <label class="fdm-choice"><input type="radio" id="fac5" name="facility" value="전등"><span>전등</span></label>
                             <label class="fdm-choice"><input type="radio" id="fac6" name="facility" value="기타"><span>기타</span></label>
                         </div>

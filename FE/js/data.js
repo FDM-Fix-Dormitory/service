@@ -22,7 +22,7 @@ const sampleReports = [
         id: 2,
         type: "public",
         title: "2번 건조기 작동 안 됨",
-        place: "3층 세탁실",
+        place: "3층 남자세탁실",
         room: "",
         facility: "건조기",
         content: "버튼을 눌러도 드럼이 돌아가지 않아요. 전원은 들어와요.",
