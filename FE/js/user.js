@@ -1,8 +1,7 @@
 // 학생 화면 (신고 현황, 고장 신고, 신고 상세, 내 신고)
 // 페이지마다 있는 요소가 달라서 요소가 있을 때만 그 코드를 실행한다.
 
-document.addEventListener("DOMContentLoaded", function () {
-    const reports = getReports();
+document.addEventListener("DOMContentLoaded", async function () {
 
     // =============================
     // 1. 신고 현황 (index.html)
@@ -10,6 +9,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const publicList = document.getElementById("publicList");
 
     if (publicList) {
+        let reports = [];
+        try {
+            reports = await getReports();
+        } catch (error) {
+            publicList.innerHTML = '<li><p class="empty">' + safeText(error.message) + '</p></li>';
+            return;
+        }
+
         // 공용시설 신고만 모으기
         let publicReports = [];
         for (let i = 0; i < reports.length; i++) {
@@ -42,7 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 '<a class="report-card bg-' + statusClass(r.status) + '" href="detail.html?id=' + r.id + '">' +
                 '<div>' +
                 '<h3>' + safeText(r.title) + '</h3>' +
-                '<p class="gray-text">' + safeText(r.place) + ' · ' + r.facility + ' · ' + r.date + '</p>' +
+                '<p class="gray-text">' + safeText(r.place) + ' · ' + safeText(r.facility) + ' · ' + r.date + '</p>' +
                 '</div>' +
                 '<div class="card-right">' +
                 statusHtml(r.status) +
@@ -149,6 +156,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            // 사진은 10MB까지 (서버도 같은 기준으로 막는다)
+            if (file.size > 10 * 1024 * 1024) {
+                alert("사진은 10MB까지 올릴 수 있어요.");
+                imageInput.value = "";
+                preview.classList.add("hidden");
+                photoText.textContent = "+ 사진 추가하기";
+                photoData = "";
+                return;
+            }
+
             const reader = new FileReader();
 
             reader.onload = function (event) {
@@ -162,7 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         // 신고하기 버튼
-        reportForm.addEventListener("submit", function (event) {
+        reportForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             const title = document.getElementById("title");
@@ -258,64 +275,60 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // 새 신고 만들기
+            // 새 신고 만들기 (번호, 날짜, 상태는 서버가 정한다)
             const newReport = {
-                id: getNextId(),
                 type: "public",
                 title: title.value.trim(),
                 place: place.value.trim(),
                 room: "",
                 facility: facilityValue,
-                content: content.value.trim(),
-                status: "접수됨",
-                same: 1,
-                date: todayText(),
-                mine: true,
-                pressedSame: false
+                content: content.value.trim()
             };
 
             if (isRoom == true) {
                 newReport.type = "room";
                 newReport.place = "";
                 newReport.room = roomNumber.value.trim();
-                newReport.same = 0;
             }
 
-            reports.push(newReport);
-            saveReports(reports);
-
-            // 사진은 따로 저장 (사진이 너무 크면 저장이 안 될 수도 있음)
-            let photoSaved = false;
             if (photoData != "") {
-                try {
-                    localStorage.setItem("fdmPhoto" + newReport.id, photoData);
-                    photoSaved = true;
-                } catch (error) {
-                    alert("사진이 너무 커서 저장하지 못했어요. 신고 내용은 접수됐어요.");
-                }
+                newReport.photo = photoData;
+            }
+
+            // 서버에 저장하는 동안 버튼을 두 번 누르지 못하게 막는다
+            const submitButton = reportForm.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+
+            let saved;
+            try {
+                saved = await createReport(newReport);
+            } catch (error) {
+                alert(error.message);
+                submitButton.disabled = false;
+                return;
             }
 
             // 접수 완료 화면 보여 주기
             if (isRoom == true) {
                 document.getElementById("doneType").textContent = "개인 호실 (비공개)";
                 document.getElementById("donePlaceLabel").textContent = "호실";
-                document.getElementById("donePlace").textContent = newReport.room + "호";
+                document.getElementById("donePlace").textContent = saved.room + "호";
             } else {
                 document.getElementById("doneType").textContent = "공용시설";
                 document.getElementById("donePlaceLabel").textContent = "장소";
-                document.getElementById("donePlace").textContent = newReport.place;
+                document.getElementById("donePlace").textContent = saved.place;
             }
-            document.getElementById("doneTitle").textContent = newReport.title;
-            document.getElementById("doneFacility").textContent = newReport.facility;
-            document.getElementById("doneContent").textContent = newReport.content;
+            document.getElementById("doneTitle").textContent = saved.title;
+            document.getElementById("doneFacility").textContent = saved.facility;
+            document.getElementById("doneContent").textContent = saved.content;
 
-            if (photoSaved == true) {
+            if (saved.hasPhoto == true) {
                 document.getElementById("donePhoto").textContent = "1장 첨부";
             } else {
                 document.getElementById("donePhoto").textContent = "없음";
             }
 
-            document.getElementById("doneDetailLink").href = "detail.html?id=" + newReport.id;
+            document.getElementById("doneDetailLink").href = "detail.html?id=" + saved.id;
             document.getElementById("doneDetailLink").textContent = "내 신고 자세히 보기";
 
             document.getElementById("writeArea").style.display = "none";
@@ -332,19 +345,29 @@ document.addEventListener("DOMContentLoaded", function () {
     if (detailArea) {
         // 주소에서 id 꺼내기 (detail.html?id=3 이면 3)
         const id = Number(location.search.replace("?id=", ""));
-        const report = findReport(reports, id);
 
-        if (report == null) {
-            detailArea.style.display = "none";
-            document.getElementById("notFound").classList.remove("hidden");
-        } else if (report.type == "room" && report.mine == false) {
-            // 다른 사람 개인 호실 신고는 못 봄
-            detailArea.style.display = "none";
-            document.getElementById("notFound").classList.remove("hidden");
-            document.getElementById("notFoundTitle").textContent = "볼 수 없는 신고예요";
-            document.getElementById("notFoundText").textContent = "개인 호실 신고는 본인과 사감 선생님만 볼 수 있어요.";
-        } else {
+        let report = null;
+        let loadError = null;
+        try {
+            report = await getReport(id);
+        } catch (error) {
+            loadError = error;
+        }
+
+        if (report != null) {
             showDetail(report);
+        } else {
+            detailArea.style.display = "none";
+            document.getElementById("notFound").classList.remove("hidden");
+
+            if (loadError.status == 403) {
+                // 다른 사람 개인 호실 신고는 못 봄
+                document.getElementById("notFoundTitle").textContent = "볼 수 없는 신고예요";
+                document.getElementById("notFoundText").textContent = "개인 호실 신고는 본인과 사감 선생님만 볼 수 있어요.";
+            } else if (loadError.status != 404) {
+                document.getElementById("notFoundTitle").textContent = "신고를 불러오지 못했어요";
+                document.getElementById("notFoundText").textContent = loadError.message;
+            }
         }
     }
 
@@ -373,9 +396,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // 사진
-        const photo = localStorage.getItem("fdmPhoto" + report.id);
-        if (photo != null) {
-            document.getElementById("detailPhoto").src = photo;
+        if (report.hasPhoto == true) {
+            document.getElementById("detailPhoto").src = photoUrl(report.id);
             document.getElementById("detailPhoto").classList.remove("hidden");
         }
 
@@ -423,10 +445,17 @@ document.addEventListener("DOMContentLoaded", function () {
             sameButton.textContent = "✓ 같은 문제로 표시했어요";
         }
 
-        sameButton.addEventListener("click", function () {
-            report.same = report.same + 1;
-            report.pressedSame = true;
-            saveReports(reports);
+        sameButton.addEventListener("click", async function () {
+            sameButton.disabled = true;
+            try {
+                const updated = await pressSame(report.id);
+                report.same = updated.same;
+                report.pressedSame = true;
+            } catch (error) {
+                alert(error.message);
+                sameButton.disabled = false;
+                return;
+            }
 
             sameCount.textContent = report.same;
             popEffect(sameCount);
@@ -443,6 +472,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (myPublicList) {
         const myRoomList = document.getElementById("myRoomList");
+
+        let reports = [];
+        try {
+            reports = await getReports();
+        } catch (error) {
+            myPublicList.innerHTML = '<p class="empty">' + safeText(error.message) + '</p>';
+            return;
+        }
         let total = 0;
         let publicNum = 0;
         let roomNum = 0;
@@ -513,7 +550,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     '<a class="my-card bg-' + statusClass(r.status) + '" href="detail.html?id=' + r.id + '">' +
                     '<div class="my-card-left">' +
                     '<div class="title-row"><h3>' + safeText(r.title) + '</h3>' + statusHtml(r.status) + '</div>' +
-                    '<p class="gray-text">' + safeText(r.place) + ' · ' + r.facility + ' · ' + r.date + ' · 같은 문제 <span class="same-num">' + r.same + '</span></p>' +
+                    '<p class="gray-text">' + safeText(r.place) + ' · ' + safeText(r.facility) + ' · ' + r.date + ' · 같은 문제 <span class="same-num">' + r.same + '</span></p>' +
                     '</div>' +
                     '<div class="my-card-right">' +
                     '<div class="mini-steps" aria-hidden="true">' + bars + '</div>' +
@@ -527,7 +564,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     '<div class="my-card-left">' +
                     '<div class="title-row"><h3>' + safeText(r.title) + '</h3>' + statusHtml(r.status) +
                     '<span class="fdm-badge fdm-badge-private">비공개 · 개인 호실</span></div>' +
-                    '<p class="gray-text">' + safeText(r.room) + '호 · ' + r.facility + ' · ' + r.date + '</p>' +
+                    '<p class="gray-text">' + safeText(r.room) + '호 · ' + safeText(r.facility) + ' · ' + r.date + '</p>' +
                     '</div>' +
                     '<div class="my-card-right">' +
                     '<div class="mini-steps" aria-hidden="true">' + bars + '</div>' +

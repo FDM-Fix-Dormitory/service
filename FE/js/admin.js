@@ -9,32 +9,15 @@ let sortMode = "same";
 // 지금 표에 보이는 순서 (상태 바꿀 때 순서가 안 바뀌게 기억해 둠)
 let shownList = [];
 
-document.addEventListener("DOMContentLoaded", function () {
-    adminReports = getReports();
+document.addEventListener("DOMContentLoaded", async function () {
+    try {
+        adminReports = await getAdminReports();
+    } catch (error) {
+        document.getElementById("adminTable").innerHTML = '<tr><td colspan="5" class="center">' + safeText(error.message) + '</td></tr>';
+        return;
+    }
     drawAdmin(true);
 });
-
-// "11월 3일" 같은 글자를 1103 같은 숫자로 바꾼다 (날짜 비교하려고)
-function dateNumber(text) {
-    let month = "";
-    let day = "";
-    let passedMonth = false;
-
-    for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (ch == "월") {
-            passedMonth = true;
-        } else if (ch >= "0" && ch <= "9") {
-            if (passedMonth == false) {
-                month = month + ch;
-            } else {
-                day = day + ch;
-            }
-        }
-    }
-
-    return Number(month) * 100 + Number(day);
-}
 
 // a가 b보다 뒤로 가야 하면 true (정렬 방법마다 다름)
 function shouldSwap(a, b) {
@@ -52,19 +35,19 @@ function shouldSwap(a, b) {
             return true;
         }
     } else if (sortMode == "new") {
-        // 최근 날짜가 위로 (날짜가 같으면 나중에 올린 게 위로)
-        if (dateNumber(a.date) < dateNumber(b.date)) {
+        // 최근에 올린 게 위로 (createdAt은 "2026-11-03T05:12:00.000Z" 같은 글자라 크기 비교로 순서를 알 수 있다)
+        if (a.createdAt < b.createdAt) {
             return true;
         }
-        if (dateNumber(a.date) == dateNumber(b.date) && a.id < b.id) {
+        if (a.createdAt == b.createdAt && a.id < b.id) {
             return true;
         }
     } else if (sortMode == "old") {
-        // 오래된 날짜가 위로
-        if (dateNumber(a.date) > dateNumber(b.date)) {
+        // 오래전에 올린 게 위로
+        if (a.createdAt > b.createdAt) {
             return true;
         }
-        if (dateNumber(a.date) == dateNumber(b.date) && a.id > b.id) {
+        if (a.createdAt == b.createdAt && a.id > b.id) {
             return true;
         }
     }
@@ -212,11 +195,11 @@ function drawAdmin(animate) {
             rowClass = "private-row";
             typeCell = '<span class="fdm-badge fdm-badge-private">개인 호실</span>';
             sameCell = '<span class="small-text">해당 없음</span>';
-            meta = safeText(r.room) + "호 · " + r.facility + " · " + r.date;
+            meta = safeText(r.room) + "호 · " + safeText(r.facility) + " · " + r.date;
         } else {
             typeCell = "공용시설";
             sameCell = '<span class="same-num">' + r.same + '</span>';
-            meta = safeText(r.place) + " · " + r.facility + " · " + r.date;
+            meta = safeText(r.place) + " · " + safeText(r.facility) + " · " + r.date;
         }
 
         // 상태 버튼 4개 (지금 상태인 버튼은 aria-pressed="true")
@@ -267,7 +250,7 @@ function drawAdmin(animate) {
 }
 
 // 상태 버튼 눌렀을 때
-function changeStatus(id, newStatus) {
+async function changeStatus(id, newStatus) {
     const report = findReport(adminReports, id);
 
     if (report == null) {
@@ -278,8 +261,15 @@ function changeStatus(id, newStatus) {
         return;
     }
 
-    report.status = newStatus;
-    saveReports(adminReports);
+    // 서버에 먼저 저장하고, 저장되면 화면을 바꾼다
+    try {
+        const updated = await updateStatus(id, newStatus);
+        report.status = updated.status;
+    } catch (error) {
+        alert(error.message);
+        return;
+    }
+
     drawAdmin(false);
 
     // 바뀐 칸 통통
