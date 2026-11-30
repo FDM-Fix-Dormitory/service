@@ -240,7 +240,7 @@ function drawAdmin(animate) {
 
         table.innerHTML +=
             '<tr class="' + rowClass + '"' + rowStyle + '>' +
-            '<th scope="row"><span class="row-title">' + safeText(r.title) + '</span><span class="row-meta">' + meta + '</span></th>' +
+            '<th scope="row"><span class="row-title">' + safeText(r.title) + '</span><span class="row-meta">' + meta + '</span>' + detailHtml(r) + '</th>' +
             '<td>' + typeCell + '</td>' +
             '<td class="center">' + sameCell + '</td>' +
             '<td id="statusCell' + r.id + '">' + statusHtml(r.status) + '</td>' +
@@ -276,4 +276,15 @@ async function changeStatus(id, newStatus) {
     popEffect(document.getElementById("statusCell" + id).firstChild);
 
     document.getElementById("adminMessage").textContent = "'" + report.title + "' 상태를 '" + newStatus + "'(으)로 바꿨어요.";
+}
+
+// 관리자는 개인 호실 신고까지 내용과 사진을 모두 볼 수 있다
+function detailHtml(r) {
+    let html = '<details class="row-detail"><summary>내용 보기</summary>' +
+        '<p class="row-content">' + safeText(r.content) + '</p>';
+    if (r.hasPhoto) {
+        const url = "/api/v1/admin/reports/" + r.id + "/photo";
+        html = html + '<a href="' + url + '" target="_blank" rel="noopener"><img class="row-photo" src="' + url + '" alt="' + safeText(r.title) + ' 사진" loading="lazy"></a>';
+    }
+    return html + '</details>';
 }
