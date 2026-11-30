@@ -43,64 +43,11 @@ const SCHEMA = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ];
 
-// 처음 켰을 때(신고가 하나도 없을 때)와 "시연 데이터 처음으로"를 눌렀을 때 넣는 예시 신고
-const SAMPLE_REPORTS = [
-  {
-    scope: "COMMON",
-    title: "샤워실 3번 칸 온수 안 나옴",
-    place: "4층 공용 샤워실",
-    room: null,
-    facility: "샤워실",
-    content: "3번 칸에서 찬물만 나와요. 다른 칸은 괜찮아요.",
-    status: "COMPLETED",
-    same: 7,
-    createdAt: "2026-10-28 00:00:00",
-  },
-  {
-    scope: "COMMON",
-    title: "2번 건조기 작동 안 됨",
-    place: "3층 남자세탁실",
-    room: null,
-    facility: "건조기",
-    content: "버튼을 눌러도 드럼이 돌아가지 않아요. 전원은 들어와요.",
-    status: "REPAIRING",
-    same: 5,
-    createdAt: "2026-11-03 00:00:00",
-  },
-  {
-    scope: "COMMON",
-    title: "1번 자판기 동전 걸림",
-    place: "1층 휴게실",
-    room: null,
-    facility: "자판기",
-    content: "500원을 넣으면 걸려서 안 들어가요. 반환 레버도 안 돼요.",
-    status: "REVIEWING",
-    same: 3,
-    createdAt: "2026-11-01 00:00:00",
-  },
-  {
-    scope: "COMMON",
-    title: "복도 끝 전등 깜빡임",
-    place: "2층 복도",
-    room: null,
-    facility: "전등",
-    content: "비상구 쪽 복도 끝 전등이 계속 깜빡여요.",
-    status: "RECEIVED",
-    same: 1,
-    createdAt: "2026-11-05 00:00:00",
-  },
-  {
-    scope: "ROOM",
-    title: "호실 천장 전등 안 켜짐",
-    place: null,
-    room: "312",
-    facility: "전등",
-    content: "스위치를 눌러도 천장 전등이 켜지지 않아요. 스탠드는 켜져요.",
-    status: "REVIEWING",
-    same: 0,
-    createdAt: "2026-11-04 00:00:00",
-  },
-];
+// 예시 신고는 두지 않는다. 처음 켜거나 "시연 데이터 처음으로"를 누르면 빈 목록이 된다.
+const SAMPLE_REPORTS: {
+  scope: string; title: string; place: string | null; room: string | null; facility: string;
+  content: string; status: string; same: number; createdAt: string;
+}[] = [];
 
 let pool: Pool | null = null;
 
