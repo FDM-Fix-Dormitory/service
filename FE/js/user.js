@@ -125,9 +125,6 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("fac3").addEventListener("change", function () {
             etcArea.classList.add("hidden");
         });
-        document.getElementById("fac4").addEventListener("change", function () {
-            etcArea.classList.add("hidden");
-        });
         document.getElementById("fac5").addEventListener("change", function () {
             etcArea.classList.add("hidden");
         });
@@ -181,8 +178,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 facilityValue = "세탁기";
             } else if (document.getElementById("fac3").checked) {
                 facilityValue = "건조기";
-            } else if (document.getElementById("fac4").checked) {
-                facilityValue = "샤워실";
             } else if (document.getElementById("fac5").checked) {
                 facilityValue = "전등";
             } else if (document.getElementById("fac6").checked) {
