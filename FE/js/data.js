@@ -2,79 +2,8 @@
 // 서버가 없어서 브라우저의 localStorage에 저장한다.
 // localStorage에는 글자만 저장할 수 있어서 JSON.stringify로 바꿔서 넣고 JSON.parse로 다시 꺼낸다.
 
-// 처음 열었을 때 보여 줄 예시 신고들
-const sampleReports = [
-    {
-        id: 1,
-        type: "public",
-        title: "샤워실 3번 칸 온수 안 나옴",
-        place: "4층 공용 샤워실",
-        room: "",
-        facility: "샤워실",
-        content: "3번 칸에서 찬물만 나와요. 다른 칸은 괜찮아요.",
-        status: "완료",
-        same: 7,
-        date: "10월 28일",
-        mine: true,
-        pressedSame: false
-    },
-    {
-        id: 2,
-        type: "public",
-        title: "2번 건조기 작동 안 됨",
-        place: "3층 남자세탁실",
-        room: "",
-        facility: "건조기",
-        content: "버튼을 눌러도 드럼이 돌아가지 않아요. 전원은 들어와요.",
-        status: "수리 중",
-        same: 5,
-        date: "11월 3일",
-        mine: false,
-        pressedSame: false
-    },
-    {
-        id: 3,
-        type: "public",
-        title: "1번 자판기 동전 걸림",
-        place: "1층 휴게실",
-        room: "",
-        facility: "자판기",
-        content: "500원을 넣으면 걸려서 안 들어가요. 반환 레버도 안 돼요.",
-        status: "확인 중",
-        same: 3,
-        date: "11월 1일",
-        mine: false,
-        pressedSame: false
-    },
-    {
-        id: 4,
-        type: "public",
-        title: "복도 끝 전등 깜빡임",
-        place: "2층 복도",
-        room: "",
-        facility: "전등",
-        content: "비상구 쪽 복도 끝 전등이 계속 깜빡여요.",
-        status: "접수됨",
-        same: 1,
-        date: "11월 5일",
-        mine: true,
-        pressedSame: false
-    },
-    {
-        id: 5,
-        type: "room",
-        title: "호실 천장 전등 안 켜짐",
-        place: "",
-        room: "312",
-        facility: "전등",
-        content: "스위치를 눌러도 천장 전등이 켜지지 않아요. 스탠드는 켜져요.",
-        status: "확인 중",
-        same: 0,
-        date: "11월 4일",
-        mine: true,
-        pressedSame: false
-    }
-];
+// 예시 신고는 두지 않는다. 처음 열면 빈 목록에서 시작한다.
+const sampleReports = [];
 
 // 저장된 신고 목록 가져오기
 function getReports() {
@@ -83,7 +12,7 @@ function getReports() {
     // 저장된 게 없으면 예시 신고를 저장하고 그걸 쓴다
     if (saved == null) {
         saveReports(sampleReports);
-        localStorage.setItem("fdmNextId", "6");
+        localStorage.setItem("fdmNextId", "1");
         return sampleReports;
     }
 
@@ -218,7 +147,7 @@ function popEffect(element) {
     element.classList.add("pop");
 }
 
-// 모든 페이지 아래에 있는 "시연 데이터 처음으로" 버튼
+// 모든 페이지 아래에 있는 "시연 데이터 처음으로" 버튼 (모든 신고 삭제)
 document.addEventListener("DOMContentLoaded", function () {
     const resetButton = document.getElementById("resetButton");
 
